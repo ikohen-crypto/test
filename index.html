@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Admin E-commerce</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --card: #ffffff;
+        --primary: #2563eb;
+        --text: #1e293b;
+        --muted: #64748b;
+        --success: #0f766e;
+        --border: #dbe3ee;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      header {
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+        color: #fff;
+        padding: 28px 20px;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: clamp(1.4rem, 2.4vw, 2rem);
+      }
+
+      header p {
+        margin: 8px 0 0;
+        opacity: 0.9;
+      }
+
+      .layout {
+        width: min(1100px, 92vw);
+        margin: 24px auto;
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 1.1rem;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(80px, 1fr));
+        gap: 10px;
+      }
+
+      .stat {
+        padding: 12px;
+        border-radius: 10px;
+        background: #eef4ff;
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 1.15rem;
+      }
+
+      .muted {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      form {
+        display: grid;
+        gap: 10px;
+      }
+
+      label {
+        display: grid;
+        gap: 5px;
+        font-size: 0.9rem;
+      }
+
+      input,
+      select,
+      button {
+        font: inherit;
+      }
+
+      input,
+      select {
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px;
+        background: #fff;
+      }
+
+      button {
+        border: 0;
+        border-radius: 9px;
+        padding: 11px 14px;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button:hover {
+        filter: brightness(0.95);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.92rem;
+      }
+
+      .pill {
+        display: inline-block;
+        font-size: 0.78rem;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #e2fbe8;
+        color: #0b6d3a;
+      }
+
+      .notice {
+        margin-top: 12px;
+        border-left: 4px solid var(--success);
+        background: #ecfdf5;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Panel de Administración E-commerce</h1>
+      <p>Control de productos, ventas y forma de pago en una sola vista.</p>
+    </header>
+
+    <main class="layout">
+      <section class="card">
+        <h2>Resumen rápido</h2>
+        <div class="stats">
+          <div class="stat">
+            <span class="muted">Pedidos hoy</span>
+            <strong id="ordersToday">12</strong>
+          </div>
+          <div class="stat">
+            <span class="muted">Ventas del día</span>
+            <strong id="salesToday">$2,430</strong>
+          </div>
+          <div class="stat">
+            <span class="muted">Stock bajo</span>
+            <strong id="lowStock">3</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Forma de pago</h2>
+        <form id="paymentForm">
+          <label>
+            Método de pago
+            <select id="paymentMethod" required>
+              <option value="">Seleccionar…</option>
+              <option>Tarjeta de crédito</option>
+              <option>Transferencia bancaria</option>
+              <option>Contra entrega</option>
+              <option>PayPal</option>
+            </select>
+          </label>
+          <label>
+            Moneda
+            <select id="currency" required>
+              <option>USD</option>
+              <option>EUR</option>
+              <option>MXN</option>
+            </select>
+          </label>
+          <label>
+            Comisión (%)
+            <input type="number" id="fee" min="0" max="20" step="0.1" value="2.5" required />
+          </label>
+          <button type="submit">Guardar configuración</button>
+        </form>
+        <div id="paymentNotice" class="notice" hidden></div>
+      </section>
+
+      <section class="card" style="grid-column: 1 / -1">
+        <h2>Sección de administración: productos</h2>
+        <form id="productForm" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; margin-bottom: 12px;">
+          <label>
+            Nombre
+            <input id="productName" placeholder="Ej: Camiseta básica" required />
+          </label>
+          <label>
+            Precio
+            <input id="productPrice" type="number" min="1" required />
+          </label>
+          <label>
+            Stock
+            <input id="productStock" type="number" min="0" required />
+          </label>
+          <button type="submit">Agregar producto</button>
+        </form>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="productTable"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script>
+      const products = [
+        { name: "Zapatillas Urban", price: 69, stock: 14 },
+        { name: "Mochila Travel", price: 49, stock: 2 },
+        { name: "Reloj Sport", price: 120, stock: 7 }
+      ];
+
+      const productTable = document.getElementById("productTable");
+      const lowStock = document.getElementById("lowStock");
+
+      function renderProducts() {
+        productTable.innerHTML = products
+          .map((item) => {
+            const status = item.stock <= 3 ? "Stock bajo" : "Disponible";
+            const statusClass = item.stock <= 3 ? "style='background:#fff3cd;color:#8a6200'" : "";
+
+            return `
+              <tr>
+                <td>${item.name}</td>
+                <td>$${item.price}</td>
+                <td>${item.stock}</td>
+                <td><span class="pill" ${statusClass}>${status}</span></td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        lowStock.textContent = products.filter((product) => product.stock <= 3).length;
+      }
+
+      document.getElementById("productForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const name = document.getElementById("productName").value.trim();
+        const price = Number(document.getElementById("productPrice").value);
+        const stock = Number(document.getElementById("productStock").value);
+
+        if (!name || Number.isNaN(price) || Number.isNaN(stock)) {
+          return;
+        }
+
+        products.unshift({ name, price, stock });
+        event.target.reset();
+        renderProducts();
+      });
+
+      document.getElementById("paymentForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const method = document.getElementById("paymentMethod").value;
+        const currency = document.getElementById("currency").value;
+        const fee = document.getElementById("fee").value;
+
+        const notice = document.getElementById("paymentNotice");
+        notice.hidden = false;
+        notice.textContent = `Configuración guardada: ${method} en ${currency} con comisión de ${fee}%.`;
+      });
+
+      renderProducts();
+    </script>
+  </body>
+</html>
